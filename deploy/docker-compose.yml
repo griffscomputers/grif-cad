@@ -18,7 +18,7 @@ services:
     # the digest alone; the tag is what lets Dependabot see the version and propose bumps.
     # Keep the two in sync. Resolve a new digest with:
     #   docker buildx imagetools inspect ghcr.io/open-webui/open-webui:vX.Y.Z
-    image: ghcr.io/open-webui/open-webui:v0.13.4@sha256:d5168bfbc28609eff5bea1b438dd864cf64d185cf6582c02244865e18385b901
+    image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
     container_name: grifcad-openwebui
     ports:
       - "${WEBUI_PORT:-3000}:8080"
