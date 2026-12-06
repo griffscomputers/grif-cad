@@ -36,7 +36,7 @@ Prefer to wire it up by hand (macOS)? `setup.sh` runs all of this for you, but t
 brew install --cask claude-code openscad@snapshot orcaslicer creality-print
 brew install colima docker docker-compose uv
 # python stack
-uv venv --python 3.12 .venv && uv pip install -r uv.lock   # lockfile = reproducible
+uv venv --python 3.12 .venv && uv pip install -r requirements.lock.txt   # lockfile = reproducible
 # local config
 cp config/printer.env.example config/printer.env   # set K2_PLUS_HOST
 cp config/bridge.env.example  config/bridge.env     # set CLAUDE_CODE_OAUTH_TOKEN, SLICER_DEFAULT
