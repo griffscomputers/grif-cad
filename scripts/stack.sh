@@ -6,7 +6,7 @@
 #   3. bridge            — headless Claude Code + OpenSCAD, detached, on :PORT (default 8765)
 #   4. voice             — Chatterbox TTS, native MPS host process on :8004
 # WEBUI_MODE=hub (config/voice.env, or exported env) skips layers 1-2: only bridge +
-# voice run, and the SHARED grif-webui-hub cockpit (:3001, its own repo) fronts them.
+# voice run, and an Open WebUI you run separately (HUB_URL) fronts them.
 #
 # Unlike start.sh's old foreground bridge, this detaches the bridge (nohup) so it
 # survives closing the terminal — no Claude session, no open window required.
@@ -207,7 +207,7 @@ cmd_start(){
     start_bridge || return 1
     start_voice  || return 1
     if [ "$(http_code "$HUB_URL" 5)" = 200 ]; then ok "shared hub reachable ($HUB_URL)"
-    else warn "hub not answering at $HUB_URL — start it: ~/Documents/Code/grif-webui-hub/stack.sh up"; fi
+    else warn "hub not answering at $HUB_URL — start your hub, or use standalone mode"; fi
     echo
     info "Open the shared cockpit:  ${B}$HUB_URL${N}   (pick the 'grif-cad' model)"
     info "Verify any time:          scripts/stack.sh check"
@@ -298,7 +298,7 @@ cmd_check(){
     echo "${B}grif-cad stack check${N}  (mode: hub — shared cockpit $HUB_URL, bridge :$PORT)"
     c="$(http_code "$HUB_URL" 5)"
     if [ "$c" = 200 ]; then ok "shared hub HTTP 200 ($HUB_URL)"
-    else bad "shared hub HTTP ${c:-none} ($HUB_URL) — start it: ~/Documents/Code/grif-webui-hub/stack.sh up"; fail=$((fail+1)); fi
+    else bad "shared hub HTTP ${c:-none} ($HUB_URL) — start your hub, or use standalone mode"; fail=$((fail+1)); fi
   else
   echo "${B}grif-cad stack check${N}  (web :$WEB_PORT, bridge :$PORT)"
 
@@ -359,7 +359,7 @@ cmd_check(){
     if [ -n "$(voice_pid)" ]; then ok "voice listening (:$VOICE_PORT)"; else bad "nothing listening on :$VOICE_PORT"; fail=$((fail+1)); fi
     if voice_healthy; then ok "voice health ok (/api/ui/initial-data)"; else bad "voice health failed (warming? see: scripts/stack.sh logs voice)"; fail=$((fail+1)); fi
     if hub_mode; then
-      warn "hub mode: this hub's TTS stays the Friday voice — the JARVIS voice needs the standalone UI"
+      warn "hub mode: TTS uses the hub's own configured voice — the JARVIS voice needs the standalone UI"
     elif docker exec "$CONTAINER" sh -c \
           "curl -s -m 5 -o /dev/null -w '%{http_code}' http://host.docker.internal:$VOICE_PORT/api/ui/initial-data 2>/dev/null || wget -q -O /dev/null -S http://host.docker.internal:$VOICE_PORT/api/ui/initial-data 2>&1" \
           2>/dev/null | grep -q 200; then

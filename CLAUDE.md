@@ -8,7 +8,7 @@ A Claude Code **harness for a CAD → slice → print pipeline** — a home work
 
 Target hardware: **Creality K2 Plus** — CoreXY, **350 × 350 × 350 mm** build volume, 0.4 mm nozzle (max **350 °C**), textured-PEI flex plate, optional CFS multi-material unit. Firmware is **Klipper-based (Creality OS)** with **Moonraker + Fluidd built in** at `http://<printer-ip>:4408`.
 
-This is a self-contained subproject in the `~/Documents/Code` workspace and its own git repo. The workspace `CLAUDE.md` one level up also applies — Plan Mode default, subagent strategy, lessons loop, verification-before-done.
+This is a self-contained, standalone repo. Working rules: Plan Mode by default for non-trivial work, verification before done, and the lessons loop (`tasks/lessons.md`). If you keep it inside a larger workspace, a parent `CLAUDE.md` may add to these.
 
 ## The pipeline (prototype → production → print)
 
@@ -57,7 +57,7 @@ A browser chat (microphone + inline renders) for non-CLI use — see `bridge/REA
 ### Hub vs standalone (`WEBUI_MODE`)
 `config/voice.env` sets `WEBUI_MODE` (an **exported env var overrides the file**, so the tracked default never changes):
 - **standalone** (default — **forks stay here**): `scripts/stack.sh start` runs this repo's OWN Open WebUI on `:3000`. Zero external dependencies; exactly the classic behavior.
-- **hub**: `WEBUI_MODE=hub scripts/stack.sh start` skips colima/container and starts only bridge (`:8765`) + voice (`:8004`); the SHARED grif-webui-hub cockpit (`~/Documents/Code/grif-webui-hub`, `:3001`) fronts the same bridge — pick `grif-cad` in its model picker. Caveat: Open WebUI has ONE TTS endpoint per instance, so the hub speaks in the **Friday** voice; the JARVIS voice needs standalone mode.
+- **hub** (optional): `WEBUI_MODE=hub scripts/stack.sh start` skips colima/container and starts only bridge (`:8765`) + voice (`:8004`), so an Open WebUI instance you run separately (`HUB_URL`, default `:3001`) can front the same bridge — add it as an OpenAI connection and pick `grif-cad` in its model picker. Caveat: Open WebUI has ONE TTS endpoint per instance, so in hub mode replies use the hub's own configured voice; the JARVIS voice needs standalone mode.
 
 Both UIs can run at once — they share the `:8765` bridge. `stop`/`restart`/`status`/`check`/`down` all branch on the same knob.
 - **Open WebUI** runs in Docker (Colima — open-source engine; `colima start`) at `http://localhost:3000`, pre-wired to the bridge. The image is **digest-pinned** and reskinned Meshy-dark via `deploy/webui/custom.css` (bind-mounted; static files copy at container **start** → CSS edits need `docker restart grifcad-openwebui`). `WEBUI_NAME=GrifCAD`.
