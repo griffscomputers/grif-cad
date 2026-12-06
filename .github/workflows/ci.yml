@@ -18,7 +18,7 @@ jobs:
     name: Bridge tests (safety gate)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0 (no floating major tags since v8)
         with:
           enable-cache: true
@@ -39,7 +39,7 @@ jobs:
     name: Shell lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: shellcheck
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
@@ -50,7 +50,7 @@ jobs:
     name: Compose config validates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: docker compose config
         run: docker compose --env-file config/voice.env -f deploy/docker-compose.yml config >/dev/null
 
@@ -58,9 +58,18 @@ jobs:
     name: Runtime deps resolve
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0 (no floating major tags since v8)
       - name: Resolve requirements.txt on 3.12
         # Discard via stdout, NOT `--output-file /dev/null`: uv writes a temp file
         # beside the target and renames it, so /dev/null means a write into /dev/.
         run: uv pip compile requirements.txt --python-version 3.12 --quiet >/dev/null
+      - name: Lockfile matches requirements.txt
+        # Dependabot and humans edit requirements.txt; setup.sh installs from the lock.
+        # Re-compile seeded with the current lock (so uv keeps existing pins) and fail
+        # on any drift — a bump that never reaches the lock never reaches a real install.
+        run: |
+          cp requirements.lock.txt "$RUNNER_TEMP/lock.txt"
+          uv pip compile requirements.txt --python-version 3.12 --quiet -o "$RUNNER_TEMP/lock.txt"
+          diff <(grep -v '^#' requirements.lock.txt) <(grep -v '^#' "$RUNNER_TEMP/lock.txt") \
+            || { echo "::error::requirements.lock.txt is stale — run: uv pip compile requirements.txt -o requirements.lock.txt --python-version 3.12"; exit 1; }

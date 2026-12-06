@@ -2,9 +2,9 @@
 # One shared venv serves both the CAD stack and the web bridge. Pinned to the
 # versions validated on macOS Apple Silicon.
 #
-# Exact transitive versions are locked in uv.lock — setup.sh installs from that, so
+# Exact transitive versions are locked in requirements.lock.txt — setup.sh installs from that, so
 # two people cloning this repo get the same stack. Regenerate after editing here:
-#   uv pip compile requirements.txt -o uv.lock --python-version 3.12
+#   uv pip compile requirements.txt -o requirements.lock.txt --python-version 3.12
 cadquery==2.8.0             # production CAD: parametric models, STL + STEP export
 pymeshlab==2025.7.post1     # 3D-scan mesh cleanup (Poisson reconstruction, decimation)
                             # If it ever reports "loaded plugins (0)" / "Unknown format
