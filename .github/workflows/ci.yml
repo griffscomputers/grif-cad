@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0 (no floating major tags since v8)
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.0 (no floating major tags since v8)
         with:
           enable-cache: true
       - name: Create venv (Python 3.12 — CadQuery has no verified 3.13 wheels)
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0 (no floating major tags since v8)
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.0 (no floating major tags since v8)
       - name: Resolve requirements.txt on 3.12
         # Discard via stdout, NOT `--output-file /dev/null`: uv writes a temp file
         # beside the target and renames it, so /dev/null means a write into /dev/.
