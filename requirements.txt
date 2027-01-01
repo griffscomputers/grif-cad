@@ -13,4 +13,4 @@ pymeshlab==2025.7.post1     # 3D-scan mesh cleanup (Poisson reconstruction, deci
                             #     --force-reinstall --no-cache pymeshlab==2025.7.post1
 fastapi==0.165.0           # web bridge framework (OpenAI-compatible endpoint)
 uvicorn[standard]==0.54.0  # ASGI server for the bridge
-numpy==2.5.5               # pinned explicitly: native ABI shared by cadquery + pymeshlab
+numpy==2.6.0               # pinned explicitly: native ABI shared by cadquery + pymeshlab
